@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="CV Tracker" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#7A003C" />
+<title>Academic CV Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Spline+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --maroon:#7A003C; --maroon-dk:#5A002C; --navy:#1F2A44; --cream:#FAF6F0;
+    --paper:#FFFFFF; --ink:#2A2320; --muted:#8A7F78; --line:#E7DCD2; --green:#1F7A4D;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:'Spline Sans',ui-sans-serif,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;}
+  .fr{font-family:'Fraunces',Georgia,serif;}
+  .wrap{max-width:880px;margin:0 auto;padding:24px 18px 90px;}
+  .row{display:flex;align-items:center;}
+  .between{justify-content:space-between;}
+  .gap{gap:8px;}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;}
+  h1{font-size:32px;line-height:1.05;margin:4px 0 0;color:var(--navy);font-weight:600;}
+  .eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--maroon);font-weight:600;}
+  .sub{color:var(--muted);font-size:13px;margin:6px 0 0;}
+  .btn{cursor:pointer;border:none;font-family:inherit;transition:all .15s ease;border-radius:10px;font-size:13px;display:inline-flex;align-items:center;gap:7px;}
+  .btn-primary{background:var(--maroon);color:#fff;padding:9px 14px;font-weight:500;}
+  .btn-primary:hover{background:var(--maroon-dk);}
+  .btn-ghost{background:var(--paper);color:var(--navy);padding:9px 12px;border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--maroon);}
+  .btn-green{background:var(--green);color:#fff;padding:9px 16px;font-weight:500;}
+  .btn-sm{padding:6px 10px;font-size:12px;}
+  textarea,input,select{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:13px;outline:none;font-family:inherit;}
+  textarea:focus,input:focus,select:focus{border-color:var(--maroon);box-shadow:0 0 0 3px rgba(122,0,60,.08);}
+  .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px;display:block;font-weight:600;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .full{grid-column:1/-1;}
+  .tag{font-size:10.5px;color:var(--maroon);background:#FBEEF4;border:1px solid #F0D7E3;border-radius:6px;padding:2px 7px;}
+  .pill{font-size:11px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:20px;padding:1px 8px;}
+  .chip{padding:7px 13px;border-radius:20px;font-size:12.5px;border:1px solid var(--line);background:#fff;color:var(--navy);font-weight:500;cursor:pointer;}
+  .chip.on{background:var(--maroon);color:#fff;border-color:var(--maroon);}
+  .iconbtn{background:transparent;border:none;cursor:pointer;padding:5px;border-radius:7px;color:var(--muted);}
+  .iconbtn:hover{background:#f3ebe3;}
+  .hide{display:none!important;}
+  .entry{padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;}
+  .sechead{display:flex;align-items:center;gap:8px;margin:0 0 10px;}
+  .sechead h3{font-size:16px;color:var(--navy);margin:0;font-weight:600;}
+  .overlay{position:fixed;inset:0;background:rgba(31,42,68,.42);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50;}
+  .modal{background:var(--paper);border-radius:16px;width:100%;max-width:640px;max-height:86vh;overflow:auto;padding:22px;}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.55;white-space:pre;}
+  .spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;display:inline-block;}
+  @keyframes sp{to{transform:rotate(360deg);}}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .fade{animation:fade .3s ease both;}
+  .empty{padding:42px;text-align:center;color:var(--muted);}
+  .note{font-size:12px;color:var(--muted);}
+  .danger{color:#B0003A;}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr;} h1{font-size:26px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Header -->
+  <div class="row between gap" style="flex-wrap:wrap;margin-bottom:22px;">
+    <div>
+      <div class="eyebrow">Academic CV Tracker</div>
+      <h1 class="fr">Your scholarly record</h1>
+      <p class="sub" id="count">0 entries · stored on this device</p>
+    </div>
+    <div class="row gap" style="flex-wrap:wrap;">
+      <button class="btn btn-primary" id="genBtn">Generate CV</button>
+      <button class="btn btn-ghost" id="importBtn">Import old CV</button>
+      <button class="btn btn-ghost" id="backupBtn" title="Download backup">⤓</button>
+      <button class="btn btn-ghost" id="restoreBtn" title="Restore backup">⤒</button>
+      <button class="btn btn-ghost" id="settingsBtn" title="Settings">⚙</button>
+      <input type="file" id="restoreInput" accept="application/json" class="hide">
+      <input type="file" id="cvInput" accept=".pdf,.docx,.xlsx,.xls,.csv" class="hide">
+    </div>
+  </div>
+
+  <!-- Add panel -->
+  <div class="card fade" style="padding:18px;margin-bottom:22px;">
+    <div class="row gap" style="margin-bottom:10px;">
+      <span style="font-size:13px;font-weight:600;color:var(--navy);">✦ Throw it in — I'll file it</span>
+      <span class="note">type or dictate</span>
+    </div>
+    <textarea id="raw" rows="2" placeholder='e.g. "Invited grand rounds on sFlt-1/PlGF at MUMC June 24 2026, I presented, fellow helped, not peer reviewed"'></textarea>
+    <div class="row between" style="margin-top:10px;">
+      <span class="note danger" id="addErr"></span>
+      <div class="row gap">
+        <button class="btn btn-ghost" id="manualBtn">＋ Manual</button>
+        <button class="btn btn-primary" id="autoBtn">✦ Add automatically</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Draft editor -->
+  <div class="card fade hide" id="draftCard" style="padding:18px;margin-bottom:22px;border-color:var(--maroon);">
+    <div class="row between" style="margin-bottom:14px;">
+      <span class="fr" id="draftTitle" style="font-size:17px;color:var(--navy);font-weight:600;">Review &amp; save</span>
+      <button class="iconbtn" id="draftClose">✕</button>
+    </div>
+    <div class="grid2">
+      <div class="full"><label class="lbl">Title / Citation</label><textarea id="d_title" rows="2"></textarea></div>
+      <div><label class="lbl">Type</label><select id="d_type"></select></div>
+      <div><label class="lbl">Venue / Journal</label><input id="d_venue"></div>
+      <div><label class="lbl">Date (YYYY-MM-DD)</label><input id="d_date"></div>
+      <div><label class="lbl">Year</label><input id="d_year"></div>
+      <div><label class="lbl">Author / Role</label><select id="d_role"></select></div>
+      <div><label class="lbl">Invited / Submitted</label><select id="d_inv"><option value="">—</option><option>Invited</option><option>Submitted</option></select></div>
+      <div><label class="lbl">Peer-reviewed</label><select id="d_peer"><option value="">—</option><option>Yes</option><option>No</option></select></div>
+      <div><label class="lbl">Trainee involved</label><input id="d_trainee"></div>
+      <div class="full"><label class="lbl">Notes / Metrics</label><input id="d_notes"></div>
+    </div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button class="btn btn-ghost" id="draftCancel">Cancel</button>
+      <button class="btn btn-green" id="draftSave">✓ Save entry</button>
+    </div>
+  </div>
+
+  <!-- Import review -->
+  <div class="card fade hide" id="importCard" style="padding:18px;margin-bottom:22px;border-color:var(--navy);">
+    <div class="row between" style="margin-bottom:6px;">
+      <span class="fr" style="font-size:17px;color:var(--navy);font-weight:600;">Review imported items</span>
+      <button class="iconbtn" id="importClose">✕</button>
+    </div>
+    <p class="note" id="importStatus" style="margin:0 0 12px;"></p>
+    <div id="importList"></div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px;" id="importActions"></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="row gap hide" id="filters" style="margin-bottom:14px;flex-wrap:wrap;">
+    <span class="note">Filter</span>
+    <select id="fType" style="width:auto;"></select>
+    <select id="fYear" style="width:auto;"></select>
+  </div>
+
+  <!-- List -->
+  <div id="list"></div>
+</div>
+
+<!-- Format modal -->
+<div class="overlay hide" id="fmtOverlay">
+  <div class="modal">
+    <div class="row between" style="margin-bottom:14px;">
+      <h2 class="fr" style="font-size:20px;color:var(--navy);margin:0;font-weight:600;">Generate CV output</h2>
+      <button class="iconbtn" id="fmtClose">✕</button>
+    </div>
+    <div class="row gap" id="fmtChips" style="flex-wrap:wrap;margin-bottom:14px;"></div>
+    <textarea id="fmtOut" rows="14" readonly class="mono"></textarea>
+    <div class="row" style="justify-content:flex-end;margin-top:12px;">
+      <button class="btn" style="background:var(--navy);color:#fff;padding:9px 16px;font-weight:500;" id="fmtCopy">Copy to clipboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="overlay hide" id="setOverlay">
+  <div class="modal" style="max-width:520px;">
+    <div class="row between" style="margin-bottom:14px;">
+      <h2 class="fr" style="font-size:20px;color:var(--navy);margin:0;font-weight:600;">Settings</h2>
+      <button class="iconbtn" id="setClose">✕</button>
+    </div>
+    <label class="lbl">Anthropic API key</label>
+    <input id="s_key" type="password" placeholder="sk-ant-...">
+    <p class="note" style="margin:6px 0 14px;">Stored only in this browser, on this device. Needed for auto-parse and CV import. Get one at console.anthropic.com.</p>
+    <label class="lbl">Model</label>
+    <input id="s_model" placeholder="claude-sonnet-4-6">
+    <p class="note" style="margin:6px 0 14px;">Use claude-sonnet-4-6 for quality, or claude-haiku-4-5-20251001 for faster/cheaper parsing.</p>
+    <div class="row" style="justify-content:flex-end;gap:8px;">
+      <button class="btn btn-ghost" id="setClear">Clear key</button>
+      <button class="btn btn-green" id="setSave">✓ Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TYPES=["Publication","Oral Presentation","Poster","Invited Lecture","Award / Honour","Grant","Editorial / Review","Media","Committee / Service","Teaching","Other"];
+const ROLES=["First author","Senior author","Corresponding author","Co-author","Presenter","Recipient","PI","Co-I","Reviewer","Other"];
+const ICON={"Publication":"📄","Oral Presentation":"🎤","Poster":"📌","Invited Lecture":"🎓","Award / Honour":"🏆","Grant":"💰","Editorial / Review":"✍️","Media":"📰","Committee / Service":"👥","Teaching":"📚","Other":"•"};
+const SKEY="cv_entries_v1", SSET="cv_settings_v1";
+const EMPTY={date:"",year:"",type:"Publication",title:"",venue:"",role:"",invitedSubmitted:"",peerReviewed:"",trainee:"",funding:"",notes:""};
+
+let mem={entries:[],settings:{apiKey:"",model:"claude-sonnet-4-6"}};
+let state={draft:null,editingId:null,fType:"All",fYear:"All",fmt:"McMaster sections",imported:[]};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function loadAll(){const e=lsGet(SKEY);mem.entries=Array.isArray(e)?e:[];const s=lsGet(SSET);if(s)mem.settings={...mem.settings,...s};}
+function saveEntries(){lsSet(SKEY,mem.entries);}
+function saveSettings(){lsSet(SSET,mem.settings);}
+
+function extractText(content){if(!Array.isArray(content))return "";return content.filter(b=>b.type==="text").map(b=>b.text).join("\n");}
+
+async function callClaude(system,user,maxTokens){
+  if(!mem.settings.apiKey) throw new Error("nokey");
+  const res=await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{
+      "content-type":"application/json",
+      "x-api-key":mem.settings.apiKey,
+      "anthropic-version":"2023-06-01",
+      "anthropic-dangerous-direct-browser-access":"true"
+    },
+    body:JSON.stringify({model:mem.settings.model||"claude-sonnet-4-6",max_tokens:maxTokens,system,messages:[{role:"user",content:user}]})
+  });
+  if(!res.ok){const t=await res.text();throw new Error("API "+res.status+": "+t.slice(0,200));}
+  const data=await res.json();
+  return extractText(data.content).replace(/```json|```/g,"").trim();
+}
+
+const SINGLE_SYS="You extract ONE academic CV entry from messy text into JSON. Output ONLY a raw JSON object, no prose, no markdown fences. Fields: date (YYYY-MM-DD or empty), year (4-digit string), type (one of: "+TYPES.join(", ")+"), title, venue, role (one of: "+ROLES.join(", ")+" — or empty), invitedSubmitted (Invited|Submitted|empty), peerReviewed (Yes|No|empty), trainee, funding, notes. Infer type and role from context; unknown fields = empty string.";
+
+const BULK_SYS="You extract academic CV items from the text of a CV into structured JSON. Output ONLY a raw JSON array, no prose, no markdown fences. Each element: {date,year,type,title,venue,role,invitedSubmitted,peerReviewed,notes}. Create ONE element per distinct item (each publication, presentation, poster, award, grant, committee role, teaching activity). type must be one of: "+TYPES.join(", ")+". Infer fields from context; unknown = empty string. Skip section headings, contact info, and personal statements. If no scholarly items appear in this text, output [].";
+
+// ---------- File text extraction ----------
+async function fileToText(file){
+  const name=file.name.toLowerCase();
+  const buf=await file.arrayBuffer();
+  if(name.endsWith(".pdf")){
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    let out=[];
+    for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();out.push(tc.items.map(it=>it.str).join(" "));}
+    return out.join("\n");
+  }
+  if(name.endsWith(".docx")){const r=await mammoth.extractRawText({arrayBuffer:buf});return r.value;}
+  if(name.endsWith(".xlsx")||name.endsWith(".xls")||name.endsWith(".csv")){
+    const wb=XLSX.read(buf,{type:"array"});let out=[];
+    wb.SheetNames.forEach(n=>{out.push(XLSX.utils.sheet_to_csv(wb.Sheets[n]));});
+    return out.join("\n");
+  }
+  throw new Error("Unsupported file type. Use PDF, .docx, .xlsx, or .csv (old .doc not supported — save as .docx or PDF).");
+}
+
+function chunkText(t,size){
+  const lines=t.split(/\n/);const chunks=[];let cur="";
+  for(const ln of lines){if((cur+ln).length>size && cur){chunks.push(cur);cur="";}cur+=ln+"\n";}
+  if(cur.trim())chunks.push(cur);
+  return chunks.length?chunks:[t];
+}
+
+// ---------- Rendering ----------
+const $=s=>document.querySelector(s);
+
+function render(){
+  $("#count").textContent=mem.entries.length+(mem.entries.length===1?" entry":" entries")+" · stored on this device";
+  // filters
+  const years=["All",...Array.from(new Set(mem.entries.map(e=>e.year).filter(Boolean))).sort().reverse()];
+  $("#filters").classList.toggle("hide",mem.entries.length===0);
+  $("#fType").innerHTML=["All",...TYPES].map(t=>`<option ${t===state.fType?"selected":""}>${t}</option>`).join("");
+  $("#fYear").innerHTML=years.map(y=>`<option ${y===state.fYear?"selected":""}>${y}</option>`).join("");
+  // list
+  const filtered=mem.entries.filter(e=>(state.fType==="All"||e.type===state.fType)&&(state.fYear==="All"||e.year===state.fYear));
+  const list=$("#list");
+  if(mem.entries.length===0){list.innerHTML=`<div class="card empty"><div style="font-size:26px;">📚</div><p style="margin-top:10px;">Nothing logged yet. Drop your first achievement above, or import an old CV.</p></div>`;return;}
+  let html="";
+  TYPES.forEach(t=>{
+    const items=filtered.filter(e=>e.type===t);if(!items.length)return;
+    html+=`<div style="margin-bottom:24px;"><div class="sechead"><span>${ICON[t]}</span><h3 class="fr">${t}</h3><span class="pill">${items.length}</span></div>`;
+    items.forEach(e=>{
+      const meta=[e.date||e.year,e.venue,e.role].filter(Boolean).join(" · ");
+      const tags=[e.invitedSubmitted,e.peerReviewed==="Yes"?"peer-reviewed":"",e.trainee?"trainee: "+e.trainee:"",e.funding].filter(Boolean).map(x=>`<span class="tag">${esc(x)}</span>`).join(" ");
+      html+=`<div class="card entry fade"><div style="flex:1;min-width:0;">
+        <div style="font-size:13.5px;font-weight:500;line-height:1.4;">${e.title?esc(e.title):'<span style="color:var(--muted)">Untitled</span>'}</div>
+        <div class="note" style="margin-top:3px;">${esc(meta)}</div>
+        <div class="row gap" style="flex-wrap:wrap;margin-top:6px;">${tags}</div></div>
+        <div class="row"><button class="iconbtn" data-edit="${e.id}">✎</button><button class="iconbtn" data-del="${e.id}" style="color:#C46;">🗑</button></div></div>`;
+    });
+    html+=`</div>`;
+  });
+  list.innerHTML=html;
+  list.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>startEdit(b.dataset.edit));
+  list.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{mem.entries=mem.entries.filter(x=>x.id!==b.dataset.del);saveEntries();render();});
+}
+function esc(s){return String(s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+
+// ---------- Draft ----------
+function openDraft(obj,editingId){
+  state.draft={...EMPTY,...obj};state.editingId=editingId||null;
+  $("#draftTitle").textContent=editingId?"Edit entry":"Review & save";
+  $("#d_type").innerHTML=TYPES.map(t=>`<option>${t}</option>`).join("");
+  $("#d_role").innerHTML=`<option value="">—</option>`+ROLES.map(r=>`<option>${r}</option>`).join("");
+  $("#d_title").value=state.draft.title;$("#d_type").value=state.draft.type;$("#d_venue").value=state.draft.venue;
+  $("#d_date").value=state.draft.date;$("#d_year").value=state.draft.year;$("#d_role").value=state.draft.role;
+  $("#d_inv").value=state.draft.invitedSubmitted;$("#d_peer").value=state.draft.peerReviewed;
+  $("#d_trainee").value=state.draft.trainee;$("#d_notes").value=state.draft.notes;
+  $("#draftCard").classList.remove("hide");window.scrollTo({top:0,behavior:"smooth"});
+}
+function closeDraft(){state.draft=null;state.editingId=null;$("#draftCard").classList.add("hide");}
+function startEdit(id){const e=mem.entries.find(x=>x.id===id);if(e)openDraft(e,id);}
+function saveDraft(){
+  const d={date:$("#d_date").value,year:$("#d_year").value,type:$("#d_type").value,title:$("#d_title").value,
+    venue:$("#d_venue").value,role:$("#d_role").value,invitedSubmitted:$("#d_inv").value,
+    peerReviewed:$("#d_peer").value,trainee:$("#d_trainee").value,funding:state.draft.funding||"",notes:$("#d_notes").value};
+  if(!d.title.trim()){return;}
+  if(state.editingId){mem.entries=mem.entries.map(e=>e.id===state.editingId?{...d,id:state.editingId}:e);}
+  else{mem.entries=[{...d,id:uid()},...mem.entries];}
+  saveEntries();closeDraft();$("#raw").value="";render();
+}
+
+// ---------- Add automatically ----------
+async function autoAdd(){
+  const raw=$("#raw").value.trim();if(!raw)return;
+  if(!mem.settings.apiKey){$("#addErr").textContent="Add your API key in Settings ⚙ first.";return;}
+  const btn=$("#autoBtn");btn.innerHTML='<span class="spin"></span> Parsing…';btn.disabled=true;$("#addErr").textContent="";
+  try{const txt=await callClaude(SINGLE_SYS,raw,1024);openDraft(JSON.parse(txt));}
+  catch(e){openDraft({title:raw});$("#addErr").textContent="Couldn't auto-parse — review the fields below.";}
+  finally{btn.innerHTML="✦ Add automatically";btn.disabled=false;}
+}
+
+// ---------- Import CV ----------
+async function importCV(file){
+  if(!mem.settings.apiKey){alert("Add your Anthropic API key in Settings ⚙ first — it powers the import.");return;}
+  showImport();
+  $("#importStatus").textContent="Reading "+file.name+"…";$("#importList").innerHTML="";$("#importActions").innerHTML="";
+  let text;
+  try{text=await fileToText(file);}catch(e){$("#importStatus").innerHTML='<span class="danger">'+esc(e.message)+'</span>';return;}
+  if(!text||!text.trim()){$("#importStatus").innerHTML='<span class="danger">No readable text found (a scanned/image PDF can\'t be read).</span>';return;}
+  const chunks=chunkText(text,6000);
+  let all=[];
+  for(let i=0;i<chunks.length;i++){
+    $("#importStatus").textContent=`Parsing section ${i+1} of ${chunks.length}…`;
+    try{const out=await callClaude(BULK_SYS,chunks[i],4096);const arr=JSON.parse(out);if(Array.isArray(arr))all=all.concat(arr);}catch(e){}
+  }
+  state.imported=all.filter(x=>x&&x.title).map(x=>({...EMPTY,...x,id:uid(),_keep:true}));
+  if(!state.imported.length){$("#importStatus").innerHTML='<span class="danger">No items extracted. Try a different file or add manually.</span>';return;}
+  renderImport();
+}
+function showImport(){$("#importCard").classList.remove("hide");window.scrollTo({top:0,behavior:"smooth"});}
+function renderImport(){
+  $("#importStatus").textContent=`Found ${state.imported.length} item(s). Untick anything you don't want, then add.`;
+  $("#importList").innerHTML=state.imported.map(e=>`
+    <label class="card row gap" style="padding:10px 12px;margin-bottom:7px;align-items:flex-start;cursor:pointer;">
+      <input type="checkbox" data-keep="${e.id}" ${e._keep?"checked":""} style="width:auto;margin-top:3px;">
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:13px;font-weight:500;">${esc(e.title)}</div>
+        <div class="note" style="margin-top:2px;">${esc([e.type,e.date||e.year,e.venue].filter(Boolean).join(" · "))}</div>
+      </div></label>`).join("");
+  $("#importList").querySelectorAll("[data-keep]").forEach(c=>c.onchange=()=>{const it=state.imported.find(x=>x.id===c.dataset.keep);if(it)it._keep=c.checked;});
+  $("#importActions").innerHTML=`<button class="btn btn-ghost" id="impCancel">Cancel</button><button class="btn btn-green" id="impAdd">✓ Add selected</button>`;
+  $("#impCancel").onclick=closeImport;
+  $("#impAdd").onclick=()=>{
+    const add=state.imported.filter(e=>e._keep).map(({_keep,...rest})=>rest);
+    mem.entries=[...add,...mem.entries];saveEntries();closeImport();render();
+  };
+}
+function closeImport(){state.imported=[];$("#importCard").classList.add("hide");}
+
+// ---------- Formats ----------
+function fmtEntry(e){
+  const bits=[];if(e.title)bits.push(e.title);if(e.venue)bits.push(e.venue);
+  const meta=[e.role,e.invitedSubmitted,e.peerReviewed==="Yes"?"peer-reviewed":"",e.trainee?"trainee: "+e.trainee:"",e.funding].filter(Boolean);
+  let line=bits.join(". ");if(e.date||e.year)line=(e.date||e.year)+" — "+line;if(meta.length)line+=" ("+meta.join("; ")+")";
+  return line;
+}
+function buildFormat(){
+  const src=[...mem.entries].sort((a,b)=>(b.date||b.year||"").localeCompare(a.date||a.year||""));
+  if(state.fmt==="Chronological")return src.map(e=>"• "+fmtEntry(e)).join("\n");
+  if(state.fmt==="McMaster sections")return TYPES.map(t=>{const it=src.filter(e=>e.type===t);if(!it.length)return"";return t.toUpperCase()+"\n"+it.map((e,i)=>"  "+(i+1)+". "+fmtEntry(e)).join("\n");}).filter(Boolean).join("\n\n");
+  if(state.fmt==="Invited talks only"){const it=src.filter(e=>e.invitedSubmitted==="Invited"||e.type==="Invited Lecture");return it.length?it.map(e=>"• "+fmtEntry(e)).join("\n"):"No invited talks logged yet.";}
+  if(state.fmt==="Peer-reviewed pubs"){const it=src.filter(e=>e.type==="Publication"&&e.peerReviewed==="Yes");return it.length?it.map((e,i)=>(i+1)+". "+fmtEntry(e)).join("\n"):"No peer-reviewed publications logged yet.";}
+  return "";
+}
+function openFormat(){
+  $("#fmtOverlay").classList.remove("hide");
+  const fmts=["McMaster sections","Chronological","Invited talks only","Peer-reviewed pubs"];
+  $("#fmtChips").innerHTML=fmts.map(f=>`<span class="chip ${f===state.fmt?"on":""}" data-fmt="${f}">${f}</span>`).join("");
+  $("#fmtChips").querySelectorAll("[data-fmt]").forEach(c=>c.onclick=()=>{state.fmt=c.dataset.fmt;openFormat();});
+  $("#fmtOut").value=buildFormat();
+}
+
+// ---------- Backup ----------
+function backup(){
+  const blob=new Blob([JSON.stringify(mem.entries,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cv_backup_"+new Date().toISOString().slice(0,10)+".json";a.click();
+}
+
+// ---------- Home-screen icon (canvas → PNG) ----------
+function makeIcon(){
+  const c=document.createElement("canvas");c.width=180;c.height=180;const x=c.getContext("2d");
+  x.fillStyle="#7A003C";x.fillRect(0,0,180,180);
+  x.fillStyle="#fff";x.font="bold 92px Georgia";x.textAlign="center";x.textBaseline="middle";x.fillText("CV",90,98);
+  const url=c.toDataURL("image/png");
+  const link=document.createElement("link");link.rel="apple-touch-icon";link.href=url;document.head.appendChild(link);
+  const fav=document.createElement("link");fav.rel="icon";fav.href=url;document.head.appendChild(fav);
+  const man={name:"Academic CV Tracker",short_name:"CV Tracker",display:"standalone",background_color:"#FAF6F0",theme_color:"#7A003C",icons:[{src:url,sizes:"180x180",type:"image/png"}]};
+  const mblob=new Blob([JSON.stringify(man)],{type:"application/json"});
+  const ml=document.createElement("link");ml.rel="manifest";ml.href=URL.createObjectURL(mblob);document.head.appendChild(ml);
+}
+
+// ---------- Wire up ----------
+function init(){
+  loadAll();makeIcon();render();
+  $("#autoBtn").onclick=autoAdd;
+  $("#manualBtn").onclick=()=>openDraft({});
+  $("#draftClose").onclick=closeDraft;$("#draftCancel").onclick=closeDraft;$("#draftSave").onclick=saveDraft;
+  $("#d_date").oninput=()=>{const v=$("#d_date").value;if(v.length>=4&&!$("#d_year").value)$("#d_year").value=v.slice(0,4);};
+  $("#genBtn").onclick=openFormat;$("#fmtClose").onclick=()=>$("#fmtOverlay").classList.add("hide");
+  $("#fmtCopy").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("#fmtOut").value);$("#fmtCopy").textContent="Copied ✓";setTimeout(()=>$("#fmtCopy").textContent="Copy to clipboard",1200);};
+  $("#fmtOverlay").onclick=e=>{if(e.target.id==="fmtOverlay")$("#fmtOverlay").classList.add("hide");};
+  $("#importBtn").onclick=()=>$("#cvInput").click();
+  $("#cvInput").onchange=e=>{if(e.target.files[0]){importCV(e.target.files[0]);e.target.value="";}};
+  $("#importClose").onclick=closeImport;
+  $("#fType").onchange=e=>{state.fType=e.target.value;render();};
+  $("#fYear").onchange=e=>{state.fYear=e.target.value;render();};
+  $("#backupBtn").onclick=backup;
+  $("#restoreBtn").onclick=()=>$("#restoreInput").click();
+  $("#restoreInput").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d)){mem.entries=d;saveEntries();render();}}catch{}};r.readAsText(f);};
+  $("#settingsBtn").onclick=()=>{$("#s_key").value=mem.settings.apiKey||"";$("#s_model").value=mem.settings.model||"claude-sonnet-4-6";$("#setOverlay").classList.remove("hide");};
+  $("#setClose").onclick=()=>$("#setOverlay").classList.add("hide");
+  $("#setSave").onclick=()=>{mem.settings.apiKey=$("#s_key").value.trim();mem.settings.model=$("#s_model").value.trim()||"claude-sonnet-4-6";saveSettings();$("#setOverlay").classList.add("hide");};
+  $("#setClear").onclick=()=>{$("#s_key").value="";};
+  $("#setOverlay").onclick=e=>{if(e.target.id==="setOverlay")$("#setOverlay").classList.add("hide");};
+}
+init();
+</script>
+</body>
+</html>
