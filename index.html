@@ -71,6 +71,8 @@
   .chip.on{background:var(--maroon);color:#fff;border-color:var(--maroon);}
   .iconbtn{background:transparent;border:none;cursor:pointer;padding:6px;border-radius:8px;color:var(--muted);font-size:14px;transition:all .12s;}
   .iconbtn:hover{background:#f3ebe3;color:var(--maroon);}
+  .btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;flex:0 0 auto;}
+  .iconbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
   .hide{display:none!important;}
   .entry{padding:14px 16px;margin-bottom:9px;display:flex;gap:12px;align-items:flex-start;}
   .entry .ic{width:30px;height:30px;border-radius:9px;background:var(--maroon-soft);display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
@@ -100,11 +102,11 @@
 <div class="topbar"><div class="inner">
   <div class="brand"><span class="mark fr">CV</span> Scholar Record</div>
   <div class="row gap wrapf">
-    <button class="btn btn-primary" id="genBtn"><span>⤴</span> Generate</button>
-    <button class="btn btn-ghost ico" id="importBtn" title="Import old CV">⬆</button>
-    <button class="btn btn-ghost ico" id="backupBtn" title="Download backup">⤓</button>
-    <button class="btn btn-ghost ico" id="restoreBtn" title="Restore backup">⟲</button>
-    <button class="btn btn-ghost ico" id="settingsBtn" title="Settings">⚙</button>
+    <button class="btn btn-primary" id="genBtn"><svg viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h4"/></svg> Generate</button>
+    <button class="btn btn-ghost" id="importBtn"><svg viewBox="0 0 24 24"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M4 15v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg> Import</button>
+    <button class="btn btn-ghost" id="backupBtn"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M4 15v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg> Backup</button>
+    <button class="btn btn-ghost" id="restoreBtn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v4h4"/></svg> Restore</button>
+    <button class="btn btn-ghost ico" id="settingsBtn" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.65 1.65 0 0 0 .33 1.82l.05.05a2 2 0 1 1-2.83 2.83l-.05-.05a1.65 1.65 0 0 0-2.82 1.17V21a2 2 0 0 1-4 0v-.08A1.65 1.65 0 0 0 7.5 19.4a1.65 1.65 0 0 0-1.82.33l-.05.05a2 2 0 1 1-2.83-2.83l.05-.05A1.65 1.65 0 0 0 4 13.5a1.65 1.65 0 0 0-1.51-1H2a2 2 0 0 1 0-4h.08A1.65 1.65 0 0 0 4 7.5a1.65 1.65 0 0 0-.33-1.82l-.05-.05a2 2 0 1 1 2.83-2.83l.05.05A1.65 1.65 0 0 0 10.5 4a1.65 1.65 0 0 0 1-1.51V2a2 2 0 0 1 4 0v.08a1.65 1.65 0 0 0 2.82 1.18l.05-.05a2 2 0 1 1 2.83 2.83l-.05.05A1.65 1.65 0 0 0 20 10.5a1.65 1.65 0 0 0 1.51 1H22a2 2 0 0 1 0 4h-.08a1.65 1.65 0 0 0-1.52 1z"/></svg></button>
     <input type="file" id="restoreInput" accept="application/json" class="hide">
   </div>
 </div></div>
@@ -142,14 +144,39 @@
 
   <div class="card pad fade hide" id="importCard" style="margin-bottom:18px;border-color:var(--navy);">
     <div class="row between" style="margin-bottom:12px;">
-      <div class="cardhead" style="margin:0;">⬆ Import an old CV</div>
-      <button class="iconbtn" id="importClose">✕</button>
+      <div class="cardhead" style="margin:0;"><span style="display:inline-flex;align-items:center;gap:8px;"><svg viewBox="0 0 24 24"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M4 15v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Import an old CV</span></div>
+      <button class="iconbtn" id="importClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
-    <div class="drop" id="drop">
-      <p class="note" style="margin:0 0 12px;">Drag a file here, or</p>
-      <label class="filelabel" for="cvInput">Choose file</label>
-      <input type="file" id="cvInput" accept=".pdf,.docx,.xlsx,.xls,.csv" class="hide">
-      <p class="note" style="margin:12px 0 0;">PDF · Word (.docx) · Excel/CSV — text-based files, not scanned images</p>
+    <div class="seg" id="srcSeg" style="margin-bottom:14px;">
+      <button data-src="file" class="on">From a file</button>
+      <button data-src="pubmed">From PubMed</button>
+    </div>
+    <div id="filePanel">
+      <div class="drop" id="drop">
+        <p class="note" style="margin:0 0 12px;">Drag a file here, or</p>
+        <label class="filelabel" for="cvInput">Choose file</label>
+        <input type="file" id="cvInput" accept=".pdf,.docx,.xlsx,.xls,.csv" class="hide">
+        <p class="note" style="margin:12px 0 0;">PDF · Word (.docx) · Excel/CSV — text-based files, not scanned images</p>
+      </div>
+    </div>
+    <div id="pubPanel" class="hide">
+      <div class="seg" id="pubModeSeg" style="margin-bottom:12px;">
+        <button data-mode="orcid" class="on">By ORCID</button>
+        <button data-mode="author">By author + affiliation</button>
+      </div>
+      <div id="orcidBox">
+        <label class="lbl">Your ORCID iD</label>
+        <input id="pm_orcid" placeholder="0000-0002-1234-5678">
+        <p class="note" style="margin:6px 0 0;">Most accurate — pulls exactly your papers. Find or create one at orcid.org.</p>
+      </div>
+      <div id="authorBox" class="hide">
+        <label class="lbl">Author name</label>
+        <input id="pm_author" placeholder="Ashwal E">
+        <label class="lbl" style="margin-top:10px;">Narrow it down (optional) — affiliation or topic words</label>
+        <input id="pm_aff" placeholder="McMaster OR Tel Aviv OR maternal-fetal">
+        <p class="note" style="margin:6px 0 0;">Helps exclude other authors with the same name.</p>
+      </div>
+      <button class="btn btn-primary" id="pm_search" style="margin-top:12px;">Search PubMed</button>
     </div>
     <p class="note" id="importStatus" style="margin:12px 0 0;"></p>
     <div id="keyPrompt" class="hide" style="margin-top:12px;">
@@ -178,7 +205,7 @@
 <div class="overlay hide" id="draftOverlay"><div class="modal" style="max-width:600px;">
   <div class="row between" style="margin-bottom:16px;">
     <h2 class="fr" id="draftTitle" style="font-size:21px;color:var(--navy);margin:0;font-weight:600;">Review &amp; save</h2>
-    <button class="iconbtn" id="draftClose">✕</button>
+    <button class="iconbtn" id="draftClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="grid2">
     <div class="full"><label class="lbl">Title / Citation</label><textarea id="d_title" rows="2"></textarea></div>
@@ -201,13 +228,13 @@
 <div class="overlay hide" id="fmtOverlay"><div class="modal">
   <div class="row between" style="margin-bottom:8px;">
     <h2 class="fr" style="font-size:22px;color:var(--navy);margin:0;font-weight:600;">Generate output</h2>
-    <button class="iconbtn" id="fmtClose">✕</button>
+    <button class="iconbtn" id="fmtClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <p class="note" style="margin:0 0 14px;">Pick a layout. The biosketch is written for you from your entries; the rest build instantly.</p>
   <div class="row gap wrapf" id="fmtChips" style="margin-bottom:14px;"></div>
   <textarea id="fmtOut" rows="15" readonly class="mono"></textarea>
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px;">
-    <button class="btn btn-ghost" id="fmtDownload">⤓ Download .md</button>
+    <button class="btn btn-ghost" id="fmtDownload"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M4 15v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg> Download .md</button>
     <button class="btn" style="background:var(--navy);color:#fff;padding:9px 16px;" id="fmtCopy">Copy</button>
   </div>
 </div></div>
@@ -215,12 +242,14 @@
 <div class="overlay hide" id="setOverlay"><div class="modal" style="max-width:540px;">
   <div class="row between" style="margin-bottom:16px;">
     <h2 class="fr" style="font-size:22px;color:var(--navy);margin:0;font-weight:600;">Settings</h2>
-    <button class="iconbtn" id="setClose">✕</button>
+    <button class="iconbtn" id="setClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <label class="lbl">Your name (for CV headers)</label>
   <input id="s_name" placeholder="Dr. Eran Ashwal">
   <label class="lbl" style="margin-top:13px;">Position / affiliation</label>
   <input id="s_pos" placeholder="Associate Professor, Maternal-Fetal Medicine, McMaster University">
+  <label class="lbl" style="margin-top:13px;">ORCID iD (optional, for PubMed pulls)</label>
+  <input id="s_orcid" placeholder="0000-0002-1825-0097">
   <label class="lbl" style="margin-top:13px;">Anthropic API key</label>
   <input id="s_key" type="password" placeholder="sk-ant-...">
   <p class="note" style="margin:6px 0 0;">Stored only in this browser. Powers auto-parse, import, and the biosketch. Get one at console.anthropic.com.</p>
@@ -239,8 +268,9 @@ const ROLES=["First author","Senior author","Corresponding author","Co-author","
 const ICON={"Publication":"📄","Oral Presentation":"🎤","Poster":"📌","Invited Lecture":"🎓","Award / Honour":"🏆","Grant":"💰","Editorial / Review":"✍️","Media":"📰","Committee / Service":"👥","Teaching":"📚","Other":"•"};
 const SKEY="cv_entries_v2", SSET="cv_settings_v2";
 const EMPTY={date:"",year:"",type:"Publication",title:"",venue:"",role:"",invitedSubmitted:"",peerReviewed:"",trainee:"",funding:"",notes:""};
-let mem={entries:[],settings:{name:"",position:"",apiKey:"",model:"claude-sonnet-4-6"}};
-let state={editingId:null,fType:"All",fYear:"All",view:"grouped",fmt:"McMaster sections",imported:[],pendingText:null,lastOutput:"",_funding:""};
+let mem={entries:[],settings:{name:"",position:"",orcid:"",apiKey:"",model:"claude-sonnet-4-6"}};
+let state={editingId:null,fType:"All",fYear:"All",view:"grouped",fmt:"McMaster sections",imported:[],pendingText:null,lastOutput:"",_funding:"",pubMode:"orcid"};
+let pmMode="orcid", pmResults=[];
 
 const $=s=>document.querySelector(s);
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
@@ -317,7 +347,7 @@ function entryCard(e){
     <div style="font-size:14px;font-weight:500;line-height:1.45;">${e.title?esc(e.title):'<span style="color:var(--muted)">Untitled</span>'}</div>
     <div class="note" style="margin-top:3px;">${esc(meta)}</div>
     <div class="row gap wrapf" style="margin-top:7px;">${tags}</div></div>
-    <div class="row"><button class="iconbtn" data-edit="${e.id}">✎</button><button class="iconbtn" data-del="${e.id}" style="color:#C46;">🗑</button></div></div>`;
+    <div class="row"><button class="iconbtn" data-edit="${e.id}" title="Edit"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="iconbtn" data-del="${e.id}" title="Delete" style="color:#C46;"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6"/></svg></button></div></div>`;
 }
 
 function openDraft(obj,editingId){
@@ -389,6 +419,33 @@ function renderImport(){
   $("#impAdd").onclick=()=>{const add=state.imported.filter(e=>e._keep).map(({_keep,...r})=>r);mem.entries=[...add,...mem.entries];saveEntries();closeImport();render();};
 }
 
+function pmYear(s){const d=(s.sortpubdate||s.pubdate||"");const m=d.match(/\d{4}/);return m?m[0]:"";}
+function summaryToEntry(s){
+  const authors=(s.authors||[]).map(a=>a.name).filter(Boolean);
+  const auth=authors.length>6?authors.slice(0,3).join(", ")+", et al.":authors.join(", ");
+  const yr=pmYear(s);
+  const vol=s.volume?(" "+s.volume):"";const iss=s.issue?("("+s.issue+")"):"";const pg=s.pages?(":"+s.pages):"";
+  const venue=(s.fulljournalname||s.source||"")+(yr?(". "+yr):"")+vol+iss+pg;
+  const doi=(s.elocationid||"").replace(/^doi:\s*/i,"");
+  const title=(auth?auth+". ":"")+String(s.title||"").replace(/\.\s*$/,"")+".";
+  return {...EMPTY,type:"Publication",title:title,venue:venue,year:yr,peerReviewed:"Yes",notes:["PMID "+s.uid,doi&&("doi "+doi)].filter(Boolean).join("; "),pmid:String(s.uid),id:uid(),_keep:true};
+}
+async function pubmedSearch(term){
+  $("#importStatus").innerHTML='<span class="spin dk"></span> Searching PubMed…';$("#importList").innerHTML="";$("#importActions").innerHTML="";
+  const base="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
+  try{
+    const es=await fetch(base+"esearch.fcgi?db=pubmed&retmode=json&retmax=200&sort=pub_date&tool=AcademicCVTracker&term="+encodeURIComponent(term));
+    const ej=await es.json();
+    const ids=(ej.esearchresult&&ej.esearchresult.idlist)||[];
+    if(!ids.length){$("#importStatus").innerHTML='<span class="danger">No PubMed results — check the ORCID or author spelling.</span>';return;}
+    const sum=await fetch(base+"esummary.fcgi?db=pubmed&retmode=json&tool=AcademicCVTracker&id="+ids.join(","));
+    const sj=await sum.json();const r=sj.result||{};
+    const have=new Set(mem.entries.map(e=>e.pmid).filter(Boolean));
+    state.imported=ids.map(id=>r[id]).filter(Boolean).map(summaryToEntry).filter(e=>!have.has(e.pmid));
+    if(!state.imported.length){$("#importStatus").innerHTML='<span class="danger">Found results, but they’re all already in your log.</span>';return;}
+    renderImport();
+  }catch(e){$("#importStatus").innerHTML='<span class="danger">Couldn’t reach PubMed ('+esc(e.message)+'). Check your connection and retry.</span>';}
+}
 function fmtEntry(e){
   const bits=[];if(e.title)bits.push(e.title);if(e.venue)bits.push(e.venue);
   const meta=[e.role,e.invitedSubmitted,e.peerReviewed==="Yes"?"peer-reviewed":"",e.trainee?"trainee: "+e.trainee:"",e.funding].filter(Boolean);
@@ -453,6 +510,21 @@ function init(){
   $("#fmtCopy").onclick=()=>{const v=$("#fmtOut").value;navigator.clipboard&&navigator.clipboard.writeText(v);$("#fmtCopy").textContent="Copied ✓";setTimeout(()=>$("#fmtCopy").textContent="Copy",1200);};
   $("#fmtDownload").onclick=downloadText;
   $("#importBtn").onclick=openImport;$("#importClose").onclick=closeImport;
+  $("#srcSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const src=b.dataset.src;$("#srcSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+    $("#filePanel").classList.toggle("hide",src!=="file");$("#pubPanel").classList.toggle("hide",src!=="pubmed");
+    $("#importStatus").textContent="";$("#importList").innerHTML="";$("#importActions").innerHTML="";$("#keyPrompt").classList.add("hide");
+  });
+  $("#pubModeSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    state.pubMode=b.dataset.mode;$("#pubModeSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+    $("#orcidBox").classList.toggle("hide",state.pubMode!=="orcid");$("#authorBox").classList.toggle("hide",state.pubMode!=="author");
+  });
+  $("#pm_search").onclick=()=>{
+    let term;
+    if(state.pubMode==="orcid"){const o=$("#pm_orcid").value.trim();if(!o){$("#importStatus").innerHTML='<span class="danger">Enter your ORCID iD.</span>';return;}term=o.replace(/^https?:\/\/orcid\.org\//i,"")+"[auid]";}
+    else{const a=$("#pm_author").value.trim();if(!a){$("#importStatus").innerHTML='<span class="danger">Enter an author name.</span>';return;}const aff=$("#pm_aff").value.trim();term=a+"[Author]"+(aff?(" AND ("+aff+")"):"");}
+    pubmedSearch(term);
+  };
   $("#cvInput").onchange=e=>{handleFile(e.target.files[0]);e.target.value="";};
   const dz=$("#drop");
   ["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("over");}));
